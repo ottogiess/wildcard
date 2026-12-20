@@ -1,0 +1,91 @@
+# CI for this repository: verifies and packages both the skeleton and the example app.
+# (Each project also ships its own .github/workflows/ci.yml for when it lives in its own repo.)
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: skeleton/.nvmrc
+      - name: create-app produces a project that installs and typechecks
+        run: |
+          node scripts/create-app.mjs "$RUNNER_TEMP/demo-app" --name "Demo App" --id com.example.demo
+          cd "$RUNNER_TEMP/demo-app"
+          npm ci
+          npm run typecheck
+          npm test
+
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [skeleton, examples/text-editor]
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ matrix.project }}/.nvmrc
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - name: Allow Electron sandbox (Ubuntu 24.04 AppArmor)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: E2E tests
+        run: ${{ runner.os == 'Linux' && 'xvfb-run --auto-servernum' || '' }} npm run test:e2e
+
+  package:
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [skeleton, examples/text-editor]
+        os: [macos-latest, windows-latest, ubuntu-latest]
+        include:
+          - { os: macos-latest, args: --mac --universal }
+          - { os: windows-latest, args: --win --x64 }
+          - { os: ubuntu-latest, args: --linux --x64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ${{ matrix.project }}/.nvmrc
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder ${{ matrix.args }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ strategy.job-index }}-${{ runner.os }}
+          path: |
+            ${{ matrix.project }}/release/*/*.dmg
+            ${{ matrix.project }}/release/*/*.exe
+            ${{ matrix.project }}/release/*/*.AppImage
+            ${{ matrix.project }}/release/*/*.deb

@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light dark;
+  --border: color-mix(in srgb, currentColor 15%, transparent);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column;
+}
+#editor {
+  flex: 1;
+  border: 0;
+  outline: none;
+  resize: none;
+  padding: 1rem 1.25rem;
+  font:
+    14px/1.55 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    'Liberation Mono',
+    monospace;
+  tab-size: 4;
+  background: Canvas;
+  color: CanvasText;
+}
+#status {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.3rem 0.9rem;
+  font-size: 12px;
+  border-top: 1px solid var(--border);
+  opacity: 0.8;
+  user-select: none;
+}
+#status-file {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:"
+    />
+    <title>Simple Text Editor</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <textarea
+      id="editor"
+      data-testid="editor"
+      spellcheck="true"
+      autofocus
+      aria-label="Document"
+      placeholder="Start typing…"
+    ></textarea>
+    <footer id="status" role="status">
+      <span id="status-file" data-testid="status-file"></span>
+      <span id="status-position" data-testid="status-position"></span>
+      <span id="status-stats" data-testid="status-stats"></span>
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

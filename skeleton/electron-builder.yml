@@ -1,0 +1,69 @@
+# Packaging configuration — https://www.electron.build/configuration
+# `npm run dist` builds installers for the current OS and CPU architecture.
+# No architecture is pinned here on purpose: the host CPU is the default and CLI flags
+# choose others explicitly, e.g.
+#   npm run dist:mac -- --universal       (Intel + Apple Silicon in one app)
+#   npm run dist:mac -- --x64 --arm64     (two separate builds)
+#   npm run dist:win -- --x64             (also works from macOS/Linux, unsigned)
+
+appId: com.example.electronskeleton # CHANGE ME: reverse-DNS id, must be unique
+productName: Electron Skeleton # CHANGE ME
+copyright: Copyright © 2026 Your Company # CHANGE ME
+
+directories:
+  buildResources: build # icons, entitlements, installer assets
+  output: release/${version}
+
+# Only ship the compiled bundle. All runtime code is bundled by electron-vite,
+# so `dependencies` stay empty unless you need native modules.
+files:
+  - out/**
+  - '!**/*.map'
+asar: true
+
+# ---------- macOS ----------
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+    - target: zip # needed for auto-update
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  artifactName: ${name}-${version}-mac-${arch}.${ext}
+  # Signing: uses a "Developer ID Application" certificate from the keychain,
+  # or CSC_LINK / CSC_KEY_PASSWORD in CI. Without one, the app is ad-hoc signed.
+  # Notarization runs automatically when APPLE_API_KEY, APPLE_API_KEY_ID and
+  # APPLE_API_ISSUER (or APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID) are set.
+dmg:
+  writeUpdateInfo: false
+
+# ---------- Windows ----------
+win:
+  target:
+    - target: nsis
+  artifactName: ${name}-${version}-win-${arch}.${ext}
+  # Signing: CSC_LINK / CSC_KEY_PASSWORD (or WIN_CSC_LINK) or Azure Trusted Signing.
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  deleteAppDataOnUninstall: false
+
+# ---------- Linux ----------
+linux:
+  target:
+    - target: AppImage
+    - target: deb
+  category: Utility
+  maintainer: Your Company <dev@example.com>
+  artifactName: ${name}-${version}-linux-${arch}.${ext}
+
+# Auto-update / release publishing is disabled by default.
+# See https://www.electron.build/configuration/publish
+publish: null

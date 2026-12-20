@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:"
+    />
+    <title>Electron Skeleton</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Electron Skeleton</h1>
+      <p id="app-info" data-testid="app-info">Loading…</p>
+      <form id="greet-form">
+        <input id="name" data-testid="name" placeholder="Your name" autocomplete="off" />
+        <button type="submit" data-testid="greet">Greet</button>
+      </form>
+      <p id="greeting" data-testid="greeting" aria-live="polite"></p>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
